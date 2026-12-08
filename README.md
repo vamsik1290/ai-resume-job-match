@@ -21,3 +21,8 @@ Upload a resume and a job description. The app extracts skills, computes a match
 
 ## Architecture
 React -> Spring Boot REST -> Match Service -> PostgreSQL/pgvector + LLM API
+
+## v2 Update
+- [x] PDF resume upload + text extraction with Apache PDFBox (`POST /api/resume/upload`)
+- [x] Simple frontend in `frontend/index.html` (PDF file input, resume and job description textareas, Check Match button calling `POST http://localhost:8080/api/match`)
+- Next: LLM configuration for match analysis and interview questions
