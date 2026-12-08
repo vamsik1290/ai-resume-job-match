@@ -26,3 +26,28 @@ React -> Spring Boot REST -> Match Service -> PostgreSQL/pgvector + LLM API
 - [x] PDF resume upload + text extraction with Apache PDFBox (`POST /api/resume/upload`)
 - [x] Simple frontend in `frontend/index.html` (PDF file input, resume and job description textareas, Check Match button calling `POST http://localhost:8080/api/match`)
 - Next: LLM configuration for match analysis and interview questions
+
+## Local LLM with Ollama (no API key)
+This project uses [Ollama](https://ollama.com) for local LLM analysis, so there is no API key and no billing.
+
+1. Install Ollama from https://ollama.com/download
+2. Pull the model:
+
+   ```bash
+   ollama pull llama3.1
+   ```
+
+3. Start the Ollama server:
+
+   ```bash
+   ollama serve
+   ```
+
+`OllamaService` calls `POST http://localhost:11434/api/generate` with model `llama3.1` and `stream: false`, prompting the model to compare the resume and job description and return a match summary, missing skills, and interview questions.
+
+Configuration in `src/main/resources/application.properties`:
+
+```properties
+ollama.base-url=http://localhost:11434
+ollama.model=llama3.1
+```
