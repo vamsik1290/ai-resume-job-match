@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Resume &amp; Job Match Assistant</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; }
+    textarea { width: 100%; min-height: 160px; margin: 8px 0 16px; }
+    button { padding: 10px 18px; margin: 8px 8px 16px 0; cursor: pointer; }
+    pre { background: #f6f8fa; padding: 16px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>AI Resume &amp; Job Match Assistant</h1>
+
+  <label for="resumePdf">Resume PDF</label><br>
+  <input type="file" id="resumePdf" accept="application/pdf">
+  <button id="uploadPdf" type="button">Upload PDF</button>
+
+  <label for="resumeText">Resume</label>
+  <textarea id="resumeText" placeholder="Paste your resume text, or upload a PDF above"></textarea>
+
+  <label for="jobDescription">Job Description</label>
+  <textarea id="jobDescription" placeholder="Paste the job description"></textarea>
+
+  <button id="checkMatch" type="button">Check Match</button>
+  <pre id="result"></pre>
+
+  <script>
+    const API_BASE = 'http://localhost:8080';
+
+    document.getElementById('uploadPdf').addEventListener('click', async () => {
+      const fileInput = document.getElementById('resumePdf');
+      const result = document.getElementById('result');
+      if (!fileInput.files.length) {
+        result.textContent = 'Please choose a PDF file first.';
+        return;
+      }
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      try {
+        const response = await fetch(API_BASE + '/api/resume/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+        document.getElementById('resumeText').value = data.text || '';
+        result.textContent = 'PDF text extracted into the resume box.';
+      } catch (error) {
+        result.textContent = 'PDF upload failed: ' + error.message;
+      }
+    });
+
+    document.getElementById('checkMatch').addEventListener('click', async () => {
+      const result = document.getElementById('result');
+      try {
+        const response = await fetch(API_BASE + '/api/match', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            resumeText: document.getElementById('resumeText').value,
+            jobDescription: document.getElementById('jobDescription').value
+          })
+        });
+        const data = await response.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        result.textContent = 'Match check failed: ' + error.message;
+      }
+    });
+  </script>
+</body>
+</html>
